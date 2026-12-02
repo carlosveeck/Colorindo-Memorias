@@ -9,8 +9,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEnv } from './src/env.js';
 import {
-  responderConversa, criarSessaoVoz, criarRoteiro, criarIlustracao, normalizarRoteiro, modoDemo,
+  responderConversa, criarSessaoVoz, criarRoteiro, criarIlustracao, normalizarRoteiro, modoDemo, modeloVoz, modeloChat,
 } from './src/ai.js';
+import { registrar, registrarVozSegundos, relatorio } from './src/uso.js';
 import { SAUDACAO, FRASE_PRONTO } from './src/prompts.js';
 
 const RAIZ = path.dirname(fileURLToPath(import.meta.url));
@@ -106,6 +107,23 @@ const servidor = http.createServer(async (req, res) => {
       const imagem = await criarIlustracao(r, i, imagemAnterior || null);
       console.log(`[ilustração] página ${i + 1} pronta${imagemAnterior ? ' (com referência)' : ''}`);
       return responderJSON(res, 200, { imagem });
+    }
+
+    // Uso de tokens acumulado nesta execução (zera ao reiniciar)
+    if (req.method === 'GET' && req.url === '/api/uso') {
+      return responderJSON(res, 200, relatorio());
+    }
+
+    // Uso da voz (GPT-Live): o áudio vai direto navegador ⇄ OpenAI,
+    // então o navegador reenvia a duração (segundos) e os tokens do backend delegado.
+    if (req.method === 'POST' && req.url === '/api/uso/voz') {
+      const corpo = await lerCorpo(req);
+      if (corpo.tipo === 'segundos') {
+        registrarVozSegundos(corpo.segundos, modeloVoz());
+      } else if (corpo.tipo === 'backend') {
+        registrar('voz_backend', modeloChat(), corpo.uso);
+      }
+      return responderJSON(res, 200, { ok: true });
     }
 
     if (req.method === 'GET') return servirArquivo(req, res);

@@ -1,0 +1,1 @@
+{"roteiro":{"modelo":"gpt-5.6-luna","chamadas":1,"entrada":1507,"saida":846,"total":2353},"imagem":{"modelo":"gpt-image-1-mini","chamadas":2,"entrada":1492,"saida":2112,"total":3604,"entrada_texto":468,"saida_imagem":2112,"entrada_imagem":1024},"voz":{"modelo":"gpt-live-1","chamadas":1,"segundos":215},"total":{"entrada":2999,"saida":2958,"total":5957}}

@@ -7,6 +7,7 @@ import {
   SISTEMA_CONVERSA, SISTEMA_ROTEIRO, MARCA_PRONTO, SISTEMA_VOZ, SISTEMA_VOZ_BACKEND, promptIlustracao,
 } from './prompts.js';
 import { mockResposta, mockRoteiro, mockIlustracao } from './mock.js';
+import { registrar } from './uso.js';
 
 // Lê a configuração na hora do uso (garante que o .env já foi carregado).
 function config() {
@@ -22,6 +23,12 @@ function config() {
 }
 
 export const modoDemo = () => !config().key;
+
+// Modelo da conversa por voz (usado pelo servidor para rotular o uso de voz).
+export const modeloVoz = () => config().liveModel;
+
+// Modelo de texto (usado para rotular o backend delegado da voz).
+export const modeloChat = () => config().chatModel;
 
 // Chamada genérica à API. Aceita JSON (objeto) ou FormData (envio de imagem).
 async function chamarOpenAI(rota, corpo, tempoLimiteMs) {
@@ -75,6 +82,7 @@ export async function responderConversa(mensagens) {
   // Detecta e remove a marca de "conversa completa"
   const pronto = bruto.includes(MARCA_PRONTO);
   const resposta = bruto.split(MARCA_PRONTO).join('').trim();
+  registrar('conversa', config().chatModel, dados.usage);
   return { resposta, pronto };
 }
 
@@ -158,6 +166,7 @@ export async function criarRoteiro(mensagens) {
   } catch {
     throw new Error('A IA não devolveu o roteiro no formato esperado.');
   }
+  registrar('roteiro', config().chatModel, dados.usage);
   return normalizarRoteiro(bruto);
 }
 
@@ -238,6 +247,7 @@ async function gerarDoZero(prompt) {
   else corpo.quality = imageQuality;
 
   const dados = await chamarOpenAI('/images/generations', corpo, 180_000);
+  if (dados.usage) registrar('imagem', imageModel, dados.usage);
   return extrairImagem(dados);
 }
 
@@ -254,6 +264,7 @@ async function editarComReferencia(prompt, referenciaDataUrl) {
   form.append('image', new Blob([Buffer.from(base64, 'base64')], { type: 'image/png' }), 'pagina-anterior.png');
 
   const dados = await chamarOpenAI('/images/edits', form, 180_000);
+  if (dados.usage) registrar('imagem', imageModel, dados.usage);
   return extrairImagem(dados);
 }
 

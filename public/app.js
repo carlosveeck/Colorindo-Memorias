@@ -160,6 +160,8 @@ const voz = {
   timerIntro: null,        // garantia: libera o microfone de qualquer jeito
   timerIntroTexto: null,   // plano B: libera pouco depois da última palavra da IA
   timerVolume: null,
+  segundos: 0,             // última duração acumulada informada pela sessão (reserva)
+  usoVisto: new Set(),     // ids de response.completed já contados (evita duplicidade)
 };
 
 // Ajustes da liberação do microfone
@@ -328,6 +330,7 @@ function tratarEventoVoz(evento) {
   switch (evento.type) {
     case 'session.started':
       voz.ativa = true;
+      voz.segundos = 0; // nova sessão: zera a reserva de duração
       statusVoz('bloqueado');
       // Garantia: se a IA não falar ou a medição falhar, libera mesmo assim
       voz.timerIntro = setTimeout(liberarMicrofone, LIMITE_INTRO_MS);
@@ -349,8 +352,37 @@ function tratarEventoVoz(evento) {
       }
       break;
 
+    case 'session.usage.updated':
+      // Duração da voz acumulada (segundos). Guardamos o valor corrente como
+      // reserva; o total é enviado uma única vez ao fechar a sessão.
+      if (typeof evento.usage?.seconds === 'number') voz.segundos = evento.usage.seconds;
+      break;
+
+    case 'response.event':
+      // Envelope de trabalho delegado: o backend (gpt-5.6-luna) responde em
+      // eventos aninhados. Capturamos o uso de tokens do response.completed.
+      if (evento.event?.type === 'response.completed') {
+        const uso = evento.event.response?.usage;
+        if (uso) {
+          const id = evento.event.response.id;
+          if (id && voz.usoVisto.has(id)) break; // o GPT-Live emite o evento duplicado
+          if (id) voz.usoVisto.add(id);
+          api('/api/uso/voz', { tipo: 'backend', uso }).catch(() => {});
+        } else {
+          console.warn('[voz][delegado] response.completed sem usage:', evento.event.response);
+        }
+      }
+      break;
+
     case 'session.closed':
       voz.ativa = false;
+      // Duração final da sessão (valor acumulado). Enviamos UMA vez por sessão;
+      // o servidor soma os totais de cada sessão.
+      {
+        const segundos =
+          typeof evento.usage?.seconds === 'number' ? evento.usage.seconds : voz.segundos;
+        if (segundos > 0) api('/api/uso/voz', { tipo: 'segundos', segundos }).catch(() => {});
+      }
       break;
 
     case 'error':
