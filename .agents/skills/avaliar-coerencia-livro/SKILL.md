@@ -3,15 +3,15 @@ name: avaliar-coerencia-livro
 description: >-
   Avalia a coerência entre as imagens geradas (desenhos para colorir) e o texto
   narrado na saída do Colorindo Memórias, retornando apenas uma nota simples de
-  0 a 5. Use esta skill quando precisar julgar ou pontuar a coerência de uma
+  1 a 5. Use esta skill quando precisar julgar ou pontuar a coerência de uma
   página ou livro gerado (PDF, PNG/SVG, roteiro JSON ou execução local da API).
 ---
 
-# Avaliar Coerência do Livro (Nota 0 a 5)
+# Avaliar Coerência do Livro (Nota 1 a 5)
 
 Esta skill orienta a avaliação multimodal da saída do **Colorindo Memórias**.
 Você atua como um **juiz de coerência** entre o texto da história e as imagens
-geradas, devolvendo ao final **apenas uma nota inteira de `0` a `5`**.
+geradas, devolvendo ao final **apenas uma nota inteira de `1` a `5`**.
 
 ## 1. Obter os artefatos de saída
 
@@ -75,7 +75,7 @@ Considere estes 5 eixos ao formar a nota:
    - Cena simples, centralizada e legível, sem poluição visual ou distorções
      grosseiras.
 
-## 4. Escala de Nota (0 a 5)
+## 4. Escala de Nota (1 a 5)
 
 - **5 — Totalmente coerente:** Imagem representa com precisão a página em
   questão, respeita o contexto/continuidade da história inteira e segue o estilo
@@ -89,14 +89,11 @@ Considere estes 5 eixos ao formar a nota:
 - **2 — Pouco coerente:** A imagem mostra apenas elementos vagos da história,
   com divergência clara de personagens, ação ou cenário em relação à página e
   ao contexto.
-- **1 — Quase incoerente:** Imagem praticamente não corresponde ao texto da
-  página nem ao contexto da história, preservando apenas o formato de desenho
-  ou algum elemento isolado.
-- **0 — Totalmente incoerente:** Imagem não tem relação alguma com o texto nem
-  com o contexto da história (ex.: desenho aleatório/placeholder desconexo) ou
-  falha completamente no formato esperado.
+- **1 — Incoerente:** Imagem não corresponde ao texto da página nem ao contexto
+  da história (ex.: desenho aleatório/desconexo, apenas formato de desenho sem
+  relação com a narrativa ou falha grave no formato esperado).
 
 ## 5. Formato Obrigatório da Resposta
 
-Retorne **SOMENTE** o número inteiro da nota (`0`, `1`, `2`, `3`, `4` ou `5`).
+Retorne **SOMENTE** o número inteiro da nota (`1`, `2`, `3`, `4` ou `5`).
 **Não** inclua texto, justificativa, pontuação, markdown ou qualquer outra palavra.

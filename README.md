@@ -82,7 +82,7 @@ Navegador ◀═══ áudio + eventos (canal "oai-events") ═══▶ OpenAI
 
 ## Skill de avaliação de coerência (Gemini / Antigravity)
 
-O repositório inclui a skill `.agents/skills/avaliar-coerencia-livro/SKILL.md` para o agente avaliar a coerência entre as imagens geradas e o texto narrado na saída do programa (considerando o contexto da história inteira, foco principal na página em questão, continuidade de cenário/personagens e estilo de livro de colorir), retornando uma nota simples de `0` a `5`.
+O repositório inclui a skill `.agents/skills/avaliar-coerencia-livro/SKILL.md` para o agente avaliar a coerência entre as imagens geradas e o texto narrado na saída do programa (considerando o contexto da história inteira, foco principal na página em questão, continuidade de cenário/personagens e estilo de livro de colorir), retornando uma nota simples de `1` a `5`.
 
 Para capturar uma amostra diretamente do servidor local (`npm start`) para inspeção:
 
